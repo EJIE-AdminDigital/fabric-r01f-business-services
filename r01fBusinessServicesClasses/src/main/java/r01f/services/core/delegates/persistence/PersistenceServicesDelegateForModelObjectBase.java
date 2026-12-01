@@ -72,7 +72,6 @@ public abstract class PersistenceServicesDelegateForModelObjectBase<O extends Pe
 	protected void _fireEvent(final SecurityContext securityContext,
 							  final CRUDResult<M> opResult,
 							  final COREServiceMethodCallbackSpec callbackSpec) {
-//		try {
 		if (this.getEventBus() == null) {
 			log.debug("NO event bus available; CRUD events will NOT be handled");
 			return;
@@ -98,9 +97,5 @@ public abstract class PersistenceServicesDelegateForModelObjectBase<O extends Pe
 			this.getEventBus()
 				.post(okEvent);
 		}
-//		} catch (Throwable th) {
-//			log.error("ERROR while handling CORE EVENT: {}",
-//					  th.getMessage(),th);
-//		}
 	}
 }

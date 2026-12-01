@@ -124,7 +124,7 @@ public final class ServicesBootstrapGuiceModuleBuilder {
 		//				  ... so ALL [service interface] to [core impl] for those DIFFERENT [core modules] must be MERGED in a SINGLE Map  
 		log.warn("[START] - Matching  [service interface] to (1) [core impl] or (2) [core proxy]");
 		_serviceInterfacesMatchingsByClientApiAppCode = _serviceInterfaceToCoreImplOrProxyMatcher.serviceInterfacesToCoreImplOrProxyMatchings(bootstrapCfgByClientApiAppCode);
-		log.warn("[END] ({} millis) - Matching [service interface] to (1) [core impl] or (2) [core proxy] ({} millis)\n" +
+		log.warn("[END] ({} millis) - Matching [service interface] to (1) [core impl] or (2) [core proxy]\n" +
 				 "####################################################################################################" +
 				 "\n\n\n\n\n",
 				 sw.elapsed(TimeUnit.MILLISECONDS));

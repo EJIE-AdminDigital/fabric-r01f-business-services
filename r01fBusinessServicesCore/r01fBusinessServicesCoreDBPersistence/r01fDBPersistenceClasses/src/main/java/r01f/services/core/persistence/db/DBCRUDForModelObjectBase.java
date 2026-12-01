@@ -592,7 +592,7 @@ public abstract class DBCRUDForModelObjectBase<O extends PersistableObjectOID,M 
 
 
 		DB outManagedDBEntity = dbEntityToPersist;
-
+		
 		// Using persist
 		this.getEntityManager()
 			.persist(dbEntityToPersist);

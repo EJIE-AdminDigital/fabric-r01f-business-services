@@ -1,5 +1,8 @@
 package r01f.services.api.cache;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+
 import jakarta.inject.Provider;
 import r01f.model.PersistableModelObjectWithID;
 import r01f.model.security.context.SecurityContext;
@@ -8,7 +11,6 @@ import r01f.oids.PersistableObjectOID;
 import r01f.oids.refs.IsPersistableObjectWithIDRef;
 import r01f.oids.refs.IsPersistableObjectWithIDRef.PersistableObjectWithIDRefFactory;
 import r01f.services.interfaces.CRUDServicesForModelObjectWithID;
-import r01f.services.interfaces.FindServicesForModelObject;
 
 public abstract class PersistableObjectWithIDCacheBase<O extends PersistableObjectOID,I extends PersistableObjectID<O>,M extends PersistableModelObjectWithID<O,I>> 
 			  extends PersistableObjectCacheBase<O,M> {
@@ -22,15 +24,27 @@ public abstract class PersistableObjectWithIDCacheBase<O extends PersistableObje
 /////////////////////////////////////////////////////////////////////////////////////////
 //	CONSTRUCTOR
 /////////////////////////////////////////////////////////////////////////////////////////
-	protected <CRUD extends CRUDServicesForModelObjectWithID<O,I,M>,
-			   FIND extends FindServicesForModelObject<O,M>> PersistableObjectWithIDCacheBase(final Class<M> modelObjectType,
-   																					   		  // the system security context provider needed for the cache
-																					   		  final Provider<SecurityContext> securityContextProvider,
-																					   		  // the CRUD & FIND services
-																					   		  final CRUD crud,final FIND find) {
+	protected <CRUD extends CRUDServicesForModelObjectWithID<O,I,M>> PersistableObjectWithIDCacheBase(final Class<M> modelObjectType,
+   																					   		  		  // the system security context provider needed for the cache
+																					   		  		  final Provider<SecurityContext> securityContextProvider,
+																					   		  		  // the CRUD 
+																					   		  		  final CRUD crud) {
+		this(modelObjectType,
+			 Executors.newSingleThreadScheduledExecutor(),	// TODO is this a good idea? maybe the executor service should be injected instead of created here
+			 securityContextProvider,
+			 crud);
+	}
+	protected <CRUD extends CRUDServicesForModelObjectWithID<O,I,M>> PersistableObjectWithIDCacheBase(final Class<M> modelObjectType,
+							   																  		  // the scheduled executor service for periodic tasks related to cache
+							   																  		  final ScheduledExecutorService executorService,
+							   																  		  // the system security context provider needed for the cache
+							   																  		  final Provider<SecurityContext> securityContextProvider,
+							   																  		  // the CRUD 
+							   																  		  final CRUD crud) {
 		super(modelObjectType,
+			  executorService,
 			  securityContextProvider,
-			  crud,find);
+			  crud);
 		_refSolver = new PersistableObjectRefSolverBase<>(// retrieve the ID of an object given its OID
 														  oid -> _retrieveIddOf(oid),
 														  // retrieve the OID of an object given its ID

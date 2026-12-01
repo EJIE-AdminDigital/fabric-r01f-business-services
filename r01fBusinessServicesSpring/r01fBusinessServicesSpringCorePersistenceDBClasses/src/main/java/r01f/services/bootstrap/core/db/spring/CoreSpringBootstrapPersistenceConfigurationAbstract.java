@@ -1,6 +1,7 @@
 package r01f.services.bootstrap.core.db.spring;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.sql.DataSource;
@@ -23,6 +24,7 @@ import r01f.services.core.persistence.db.DBCoreBaseConstants;
 import r01f.services.core.persistence.db.DBEntity;
 import r01f.services.ids.ServiceIDs.CoreModule;
 import r01f.util.types.Strings;
+import r01f.util.types.collections.CollectionUtils;
 
 
 /**
@@ -142,47 +144,6 @@ public abstract class CoreSpringBootstrapPersistenceConfigurationAbstract
         return new EntityManagerFactoryBuilder(vendorAdapter, (ds) -> new HashMap<>(), null);
     }
 
-    /**
-     * Create LocalContainerEntityManagerFactoryBean based on entityPackageClass
-     */
-   /* @SuppressWarnings("static-method")
-	protected LocalContainerEntityManagerFactoryBean createFactory( final DataSource ds, 
-														            final JpaProperties props, 
-														            final EntityManagerFactoryBuilder builder, 
-														            final Class<?> entityPackageClass, 
-														            final String puName) {
-    
-        return builder
-                .dataSource(ds)
-                .packages(entityPackageClass)
-                .persistenceUnit(puName)
-                .properties(props.getProperties())
-                .mappingResources(new String[0]) // Evita el error de persistence.xml
-                .build();
-    }*/
-    
-    
-    /**
-     * Create LocalContainerEntityManagerFactoryBean based on entityPackageClass array
-     */
-   /* @SuppressWarnings("static-method")
-	protected LocalContainerEntityManagerFactoryBean createFactory( final DataSource ds, 
-														            final JpaProperties props, 
-														            final EntityManagerFactoryBuilder builder, 
-														            final String puName,
-														            final String... entityPackageClass
-														            ) {
-    	log.debug("#############################################################################");
-    	log.debug(" createFactory, properties: {}", props.getProperties().values());
-    	log.debug("#############################################################################");
-		return builder
-					.dataSource(ds)
-						.packages(entityPackageClass)
-						.persistenceUnit(puName)
-						.properties(props.getProperties())
-						.mappingResources(new String[0]) 
-					.build();
-	}*/
     
     /**
      * Create LocalContainerEntityManagerFactoryBean based on constructor passed entityPackageClass
@@ -193,6 +154,7 @@ public abstract class CoreSpringBootstrapPersistenceConfigurationAbstract
     	log.warn("#############################################################################");
     	log.warn(" createFactory, properties: {}", jpaProps.getProperties().values());
     	log.warn("#############################################################################");
+       	
     	Map<String, Object> jpaProperties = new HashMap<>(jpaProps.getProperties());
     	// 1. Set persistence unit name 	
 		String  persitenceUnitName = Strings.customized("{}.{}",_coreModule.asString(),"persistenceUnit"); 
@@ -202,12 +164,21 @@ public abstract class CoreSpringBootstrapPersistenceConfigurationAbstract
 	    if (customNamingStrategy != null) {
 	        jpaProperties.put("hibernate.physical_naming_strategy", customNamingStrategy);	      
 	    }
+	  
+	    // 3. Maps resources if exists.
+		String[] mappingResouces = CollectionUtils.isNullOrEmpty(jpaProps.getMappingResources())?  new String[0] 
+				                                                                                :  jpaProps.getMappingResources().toArray(new String[0]);
+		
+		if ( CollectionUtils.hasData(mappingResouces) ) {
+    		log.warn("..included mapping-resources: {}",mappingResouces);
+    	}
+		
 		return builder
 					.dataSource(ds)
 						.packages(_entitiesBase)
 						.persistenceUnit(persitenceUnitName)
 						.properties(jpaProperties)
-						.mappingResources( new String[0]) 
+						.mappingResources(mappingResouces)					
 					.build();
 		}
   
