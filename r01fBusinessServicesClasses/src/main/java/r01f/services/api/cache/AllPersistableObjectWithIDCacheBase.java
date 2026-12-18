@@ -44,10 +44,30 @@ public abstract class AllPersistableObjectWithIDCacheBase<O extends PersistableO
 							   																  	 final Provider<SecurityContext> securityContextProvider,
 							   																  	 // the CRUD & FIND services
 							   																  	 final CRUD crud,final FIND find) {
+		this(modelObjectType, executorService, securityContextProvider, crud, find, DEFAULT_OBJECT_CACHE_MAXIMUM_SIZE);
+	}
+	
+	/** Creates an ID-aware cache with an explicit bounded capacity. */
+	protected <CRUD extends CRUDServicesForModelObjectWithID<O,I,M>,
+			   FIND extends FindServicesForModelObject<O,M>> AllPersistableObjectWithIDCacheBase(final Class<M> modelObjectType,
+																								 final Provider<SecurityContext> securityContextProvider,
+																								 final CRUD crud,final FIND find,
+																								 final long maximumSize) {
+		this(modelObjectType, Executors.newSingleThreadScheduledExecutor(), securityContextProvider, crud, find, maximumSize);
+	}
+	
+	/** Creates an ID-aware cache using the supplied scheduler and bounded capacity. */
+	protected <CRUD extends CRUDServicesForModelObjectWithID<O,I,M>,
+			   FIND extends FindServicesForModelObject<O,M>> AllPersistableObjectWithIDCacheBase(final Class<M> modelObjectType,
+																								 final ScheduledExecutorService executorService,
+																								 final Provider<SecurityContext> securityContextProvider,
+																								 final CRUD crud,final FIND find,
+																								 final long maximumSize) {
 		super(modelObjectType,
 			  executorService,
 			  securityContextProvider,
-			  crud,find);
+			  crud,find,
+			  maximumSize);
 		_refSolver = new PersistableObjectRefSolverBase<>(// retrieve the ID of an object given its OID
 														  oid -> _retrieveIddOf(oid),
 														  // retrieve the OID of an object given its ID
